@@ -8,9 +8,9 @@ import {
 import { ArbitrosService } from './arbitros.service';
 import { CreateArbitroDto } from './dto/create-arbitro.dto';
 import { UpdateArbitroDto } from './dto/update-arbitro.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { PermissionsGuard } from '../auth/permissions.guard';
-import { Permissions } from '../auth/permissions.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../auth/guards/permissions.guard';
+import { Permissions } from '../auth/decorators/permissions.decorator';
 
 @ApiTags('Arbitros')
 @Controller('arbitros')

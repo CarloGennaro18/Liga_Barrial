@@ -46,8 +46,6 @@ export class PartidosService {
    * Registra el resultado.
    * BOLA: si el usuario está vinculado a un árbitro (arbitroId no nulo),
    * solo puede registrar resultados de los partidos que tiene asignados.
-   * Si no tiene arbitroId (ej. ADMIN), puede registrar cualquiera.
-   * Se devuelve 404 en lugar de 403 para no filtrar la existencia de IDs.
    */
   async registrarResultado(
     id: string,
