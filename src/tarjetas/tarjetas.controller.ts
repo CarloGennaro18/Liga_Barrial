@@ -2,7 +2,9 @@ import {
   Body, Controller, Delete, Get, HttpCode, HttpStatus, Param,
   Patch, Post, Put, Query, UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { 
+  ApiBearerAuth, ApiOperation, ApiResponse, ApiBody, ApiTags, ApiParam, ApiQuery 
+} from '@nestjs/swagger';
 import { TarjetasService } from './tarjetas.service';
 import { CreateTarjetaDto } from './dto/create-tarjeta.dto';
 import { UpdateTarjetaDto } from './dto/update-tarjeta.dto';
@@ -21,6 +23,11 @@ export class TarjetasController {
   @Permissions('tarjetas:registrar')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Registrar tarjeta (ADMIN o ARBITRO)' })
+  @ApiBody({ type: CreateTarjetaDto })
+  @ApiResponse({ status: 201, description: 'Tarjeta registrada' })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  @ApiResponse({ status: 401, description: 'No autenticado' })
+  @ApiResponse({ status: 403, description: 'Prohibido: Falta permiso tarjetas:registrar' })
   create(@Body() dto: CreateTarjetaDto) {
     return this.tarjetasService.create(dto);
   }
@@ -28,8 +35,11 @@ export class TarjetasController {
   @Get()
   @Permissions('tarjetas:leer')
   @ApiOperation({ summary: 'Listar tarjetas (Requiere Login)' })
-  @ApiQuery({ name: 'partidoId', required: false })
-  @ApiQuery({ name: 'jugadorId', required: false })
+  @ApiQuery({ name: 'partidoId', required: false, description: 'Filtrar por ID de partido' })
+  @ApiQuery({ name: 'jugadorId', required: false, description: 'Filtrar por ID de jugador' })
+  @ApiResponse({ status: 200, description: 'Lista de tarjetas' })
+  @ApiResponse({ status: 401, description: 'No autenticado' })
+  @ApiResponse({ status: 403, description: 'Prohibido: Falta permiso tarjetas:leer' })
   findAll(
     @Query('partidoId') partidoId?: string,
     @Query('jugadorId') jugadorId?: string,
@@ -41,7 +51,12 @@ export class TarjetasController {
 
   @Get(':id')
   @Permissions('tarjetas:leer')
-  @ApiOperation({ summary: 'Obtener tarjeta (Requiere Login)' })
+  @ApiOperation({ summary: 'Obtener tarjeta por ID (Requiere Login)' })
+  @ApiParam({ name: 'id', description: 'ID de la tarjeta' })
+  @ApiResponse({ status: 200, description: 'Tarjeta encontrada' })
+  @ApiResponse({ status: 401, description: 'No autenticado' })
+  @ApiResponse({ status: 403, description: 'Prohibido' })
+  @ApiResponse({ status: 404, description: 'Tarjeta no encontrada' })
   findOne(@Param('id') id: string) {
     return this.tarjetasService.findOne(id);
   }
@@ -49,6 +64,13 @@ export class TarjetasController {
   @Put(':id')
   @Permissions('tarjetas:administrar')
   @ApiOperation({ summary: 'Reemplazar tarjeta (ADMIN)' })
+  @ApiParam({ name: 'id', description: 'ID de la tarjeta' })
+  @ApiBody({ type: UpdateTarjetaDto })
+  @ApiResponse({ status: 200, description: 'Tarjeta actualizada' })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  @ApiResponse({ status: 401, description: 'No autenticado' })
+  @ApiResponse({ status: 403, description: 'Prohibido' })
+  @ApiResponse({ status: 404, description: 'Tarjeta no encontrada' })
   update(@Param('id') id: string, @Body() dto: UpdateTarjetaDto) {
     return this.tarjetasService.update(id, dto);
   }
@@ -56,6 +78,13 @@ export class TarjetasController {
   @Patch(':id')
   @Permissions('tarjetas:administrar')
   @ApiOperation({ summary: 'Actualización parcial (ADMIN)' })
+  @ApiParam({ name: 'id', description: 'ID de la tarjeta' })
+  @ApiBody({ type: UpdateTarjetaDto })
+  @ApiResponse({ status: 200, description: 'Tarjeta actualizada' })
+  @ApiResponse({ status: 400, description: 'Datos inválidos' })
+  @ApiResponse({ status: 401, description: 'No autenticado' })
+  @ApiResponse({ status: 403, description: 'Prohibido' })
+  @ApiResponse({ status: 404, description: 'Tarjeta no encontrada' })
   partialUpdate(@Param('id') id: string, @Body() dto: UpdateTarjetaDto) {
     return this.tarjetasService.update(id, dto);
   }
@@ -64,7 +93,12 @@ export class TarjetasController {
   @Permissions('tarjetas:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar tarjeta (ADMIN)' })
-  async remove(@Param('id') id: string) { 
+  @ApiParam({ name: 'id', description: 'ID de la tarjeta' })
+  @ApiResponse({ status: 204, description: 'Tarjeta eliminada' })
+  @ApiResponse({ status: 401, description: 'No autenticado' })
+  @ApiResponse({ status: 403, description: 'Prohibido' })
+  @ApiResponse({ status: 404, description: 'Tarjeta no encontrada' })
+  async remove(@Param('id') id: string) {
     return await this.tarjetasService.remove(id);
   }
 }
