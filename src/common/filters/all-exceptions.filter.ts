@@ -14,7 +14,7 @@ import { Request, Response } from 'express';
  */
 @Catch()
 export class AllExceptionsFilter implements ExceptionFilter {
-  private readonly logger = new Logger('ExceptionFilter');
+  private readonly logger = new Logger('ErrorHandler');
 
   catch(exception: unknown, host: ArgumentsHost) {
     const ctx = host.switchToHttp();
@@ -44,10 +44,21 @@ export class AllExceptionsFilter implements ExceptionFilter {
       }
     }
 
+    // Log interno seguro (guarda el detalle completo sin enviarlo al cliente)
     if (status >= 500) {
-      this.logger.error(exception);
+      const trace = exception instanceof Error ? exception.stack : undefined;
+      this.logger.error(
+        `[${request.method}] ${request.url} - Error: ${exception}`,
+        trace,
+      );
+    } else {
+      // Logs de advertencia para errores del cliente (400, 401, 404, etc.)
+      this.logger.warn(
+        `[${request.method}] ${request.url} - Status: ${status}`,
+      );
     }
 
+    // Respuesta segura para el cliente (no expone stack trace)
     response.status(status).json({
       statusCode: status,
       timestamp: new Date().toISOString(),
