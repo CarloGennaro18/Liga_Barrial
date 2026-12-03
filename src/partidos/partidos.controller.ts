@@ -75,7 +75,7 @@ export class PartidosController {
   @Permissions('partidos:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar partido (ADMIN)' })
-  remove(@Param('id') id: string) {
-    return this.partidosService.remove(id);
+  async remove(@Param('id') id: string) {
+    return await this.partidosService.remove(id);
   }
 }

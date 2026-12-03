@@ -64,7 +64,7 @@ export class TarjetasController {
   @Permissions('tarjetas:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar tarjeta (ADMIN)' })
-  remove(@Param('id') id: string) {
-    this.tarjetasService.remove(id);
+  async remove(@Param('id') id: string) { 
+    return await this.tarjetasService.remove(id);
   }
 }

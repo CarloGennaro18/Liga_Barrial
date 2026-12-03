@@ -27,14 +27,14 @@ export class EquiposController {
   }
 
   @Get()
-  @Permissions('equipos:leer') 
+  @Permissions('equipos:leer')
   @ApiOperation({ summary: 'Listar equipos (Requiere Login)' })
   findAll() {
     return this.equiposService.findAll();
   }
 
   @Get(':id')
-  @Permissions('equipos:leer') 
+  @Permissions('equipos:leer')
   @ApiOperation({ summary: 'Obtener equipo (Requiere Login)' })
   findOne(@Param('id') id: string) {
     return this.equiposService.findOne(id);
@@ -65,7 +65,7 @@ export class EquiposController {
   @Permissions('equipos:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar equipo (ADMIN)' })
-  remove(@Param('id') id: string) {
-    this.equiposService.remove(id);
+  async remove(@Param('id') id: string) { 
+    return await this.equiposService.remove(id);
   }
 }

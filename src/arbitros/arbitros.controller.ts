@@ -11,8 +11,8 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 
 @ApiTags('Arbitros')
-@ApiBearerAuth() 
-@UseGuards(JwtAuthGuard, PermissionsGuard) 
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('arbitros')
 export class ArbitrosController {
   constructor(private readonly arbitrosService: ArbitrosService) {}
@@ -26,14 +26,14 @@ export class ArbitrosController {
   }
 
   @Get()
-  @Permissions('arbitros:leer') 
+  @Permissions('arbitros:leer')
   @ApiOperation({ summary: 'Listar árbitros (Requiere Login)' })
   findAll() {
     return this.arbitrosService.findAll();
   }
 
   @Get(':id')
-  @Permissions('arbitros:leer') 
+  @Permissions('arbitros:leer')
   @ApiOperation({ summary: 'Obtener árbitro (Requiere Login)' })
   findOne(@Param('id') id: string) {
     return this.arbitrosService.findOne(id);
@@ -57,7 +57,7 @@ export class ArbitrosController {
   @Permissions('arbitros:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar árbitro (ADMIN)' })
-  remove(@Param('id') id: string) {
-    this.arbitrosService.remove(id);
+  async remove(@Param('id') id: string) { 
+    return await this.arbitrosService.remove(id);
   }
 }

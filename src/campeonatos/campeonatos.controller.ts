@@ -61,7 +61,7 @@ export class CampeonatosController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar campeonato (ADMIN)' })
   @ApiResponse({ status: 204, description: 'Eliminado' })
-  remove(@Param('id') id: string) {
-    return this.campeonatosService.remove(id);
+  async remove(@Param('id') id: string) { 
+    return await this.campeonatosService.remove(id); 
   }
 }

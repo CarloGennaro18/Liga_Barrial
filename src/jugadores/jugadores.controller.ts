@@ -60,7 +60,7 @@ export class JugadoresController {
   @Permissions('jugadores:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar jugador (ADMIN)' })
-  remove(@Param('id') id: string) {
-    this.jugadoresService.remove(id);
+  async remove(@Param('id') id: string) { 
+    return await this.jugadoresService.remove(id);
   }
 }

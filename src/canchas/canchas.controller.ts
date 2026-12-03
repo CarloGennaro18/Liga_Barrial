@@ -26,14 +26,14 @@ export class CanchasController {
   }
 
   @Get()
-  @Permissions('canchas:leer') 
+  @Permissions('canchas:leer')
   @ApiOperation({ summary: 'Listar canchas (Requiere Login)' })
   findAll() {
     return this.canchasService.findAll();
   }
 
   @Get(':id')
-  @Permissions('canchas:leer') 
+  @Permissions('canchas:leer')
   @ApiOperation({ summary: 'Obtener cancha (Requiere Login)' })
   findOne(@Param('id') id: string) {
     return this.canchasService.findOne(id);
@@ -57,7 +57,7 @@ export class CanchasController {
   @Permissions('canchas:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar cancha (ADMIN)' })
-  remove(@Param('id') id: string) {
-    this.canchasService.remove(id);
+  async remove(@Param('id') id: string) { 
+    return await this.canchasService.remove(id);
   }
 }
