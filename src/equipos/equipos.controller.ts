@@ -2,9 +2,7 @@ import {
   Body, Controller, Delete, Get, HttpCode, HttpStatus, Param,
   Patch, Post, Put, UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth, ApiOperation, ApiResponse, ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { EquiposService } from './equipos.service';
 import { CreateEquipoDto } from './dto/create-equipo.dto';
 import { UpdateEquipoDto } from './dto/update-equipo.dto';
@@ -14,13 +12,13 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 
 @ApiTags('Equipos')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('equipos')
 export class EquiposController {
   constructor(private readonly equiposService: EquiposService) {}
 
   @Post()
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('equipos:administrar')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Crear equipo (ADMIN)' })
@@ -29,20 +27,20 @@ export class EquiposController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar equipos (público)' })
+  @Permissions('equipos:leer') 
+  @ApiOperation({ summary: 'Listar equipos (Requiere Login)' })
   findAll() {
     return this.equiposService.findAll();
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Obtener equipo (público)' })
+  @Permissions('equipos:leer') 
+  @ApiOperation({ summary: 'Obtener equipo (Requiere Login)' })
   findOne(@Param('id') id: string) {
     return this.equiposService.findOne(id);
   }
 
   @Put(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('equipos:administrar')
   @ApiOperation({ summary: 'Reemplazar equipo (ADMIN)' })
   update(@Param('id') id: string, @Body() dto: UpdateEquipoDto) {
@@ -50,8 +48,6 @@ export class EquiposController {
   }
 
   @Patch(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('equipos:administrar')
   @ApiOperation({ summary: 'Actualización parcial (ADMIN)' })
   partialUpdate(@Param('id') id: string, @Body() dto: UpdateEquipoDto) {
@@ -59,8 +55,6 @@ export class EquiposController {
   }
 
   @Patch(':id/inscripcion')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('equipos:administrar')
   @ApiOperation({ summary: 'Inscribir equipo a un campeonato (ADMIN)' })
   inscribir(@Param('id') id: string, @Body() dto: InscribirEquipoDto) {
@@ -68,8 +62,6 @@ export class EquiposController {
   }
 
   @Delete(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('equipos:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar equipo (ADMIN)' })

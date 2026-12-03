@@ -2,9 +2,7 @@ import {
   Body, Controller, Delete, Get, HttpCode, HttpStatus, Param,
   Patch, Post, Put, Query, UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth, ApiOperation, ApiQuery, ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { TarjetasService } from './tarjetas.service';
 import { CreateTarjetaDto } from './dto/create-tarjeta.dto';
 import { UpdateTarjetaDto } from './dto/update-tarjeta.dto';
@@ -13,13 +11,13 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 
 @ApiTags('Tarjetas')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('tarjetas')
 export class TarjetasController {
   constructor(private readonly tarjetasService: TarjetasService) {}
 
   @Post()
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('tarjetas:registrar')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Registrar tarjeta (ADMIN o ARBITRO)' })
@@ -28,7 +26,8 @@ export class TarjetasController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar tarjetas (público)' })
+  @Permissions('tarjetas:leer')
+  @ApiOperation({ summary: 'Listar tarjetas (Requiere Login)' })
   @ApiQuery({ name: 'partidoId', required: false })
   @ApiQuery({ name: 'jugadorId', required: false })
   findAll(
@@ -41,14 +40,13 @@ export class TarjetasController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Obtener tarjeta (público)' })
+  @Permissions('tarjetas:leer')
+  @ApiOperation({ summary: 'Obtener tarjeta (Requiere Login)' })
   findOne(@Param('id') id: string) {
     return this.tarjetasService.findOne(id);
   }
 
   @Put(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('tarjetas:administrar')
   @ApiOperation({ summary: 'Reemplazar tarjeta (ADMIN)' })
   update(@Param('id') id: string, @Body() dto: UpdateTarjetaDto) {
@@ -56,8 +54,6 @@ export class TarjetasController {
   }
 
   @Patch(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('tarjetas:administrar')
   @ApiOperation({ summary: 'Actualización parcial (ADMIN)' })
   partialUpdate(@Param('id') id: string, @Body() dto: UpdateTarjetaDto) {
@@ -65,12 +61,10 @@ export class TarjetasController {
   }
 
   @Delete(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('tarjetas:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar tarjeta (ADMIN)' })
   remove(@Param('id') id: string) {
-    return this.tarjetasService.remove(id);
+    this.tarjetasService.remove(id);
   }
 }

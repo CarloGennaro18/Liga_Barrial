@@ -2,9 +2,7 @@ import {
   Body, Controller, Delete, Get, HttpCode, HttpStatus, Param,
   Patch, Post, Put, UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth, ApiOperation, ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CanchasService } from './canchas.service';
 import { CreateCanchaDto } from './dto/create-cancha.dto';
 import { UpdateCanchaDto } from './dto/update-cancha.dto';
@@ -13,13 +11,13 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 
 @ApiTags('Canchas')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('canchas')
 export class CanchasController {
   constructor(private readonly canchasService: CanchasService) {}
 
   @Post()
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('canchas:administrar')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Crear cancha (ADMIN)' })
@@ -28,20 +26,20 @@ export class CanchasController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar canchas (público)' })
+  @Permissions('canchas:leer') 
+  @ApiOperation({ summary: 'Listar canchas (Requiere Login)' })
   findAll() {
     return this.canchasService.findAll();
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Obtener cancha (público)' })
+  @Permissions('canchas:leer') 
+  @ApiOperation({ summary: 'Obtener cancha (Requiere Login)' })
   findOne(@Param('id') id: string) {
     return this.canchasService.findOne(id);
   }
 
   @Put(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('canchas:administrar')
   @ApiOperation({ summary: 'Reemplazar cancha (ADMIN)' })
   update(@Param('id') id: string, @Body() dto: UpdateCanchaDto) {
@@ -49,8 +47,6 @@ export class CanchasController {
   }
 
   @Patch(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('canchas:administrar')
   @ApiOperation({ summary: 'Actualización parcial (ADMIN)' })
   partialUpdate(@Param('id') id: string, @Body() dto: UpdateCanchaDto) {
@@ -58,8 +54,6 @@ export class CanchasController {
   }
 
   @Delete(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('canchas:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar cancha (ADMIN)' })

@@ -2,9 +2,7 @@ import {
   Body, Controller, Delete, Get, HttpCode, HttpStatus, Param,
   Patch, Post, Put, Query, UseGuards,
 } from '@nestjs/common';
-import {
-  ApiBearerAuth, ApiOperation, ApiQuery, ApiTags,
-} from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { JugadoresService } from './jugadores.service';
 import { CreateJugadorDto } from './dto/create-jugador.dto';
 import { UpdateJugadorDto } from './dto/update-jugador.dto';
@@ -13,13 +11,13 @@ import { PermissionsGuard } from '../auth/guards/permissions.guard';
 import { Permissions } from '../auth/decorators/permissions.decorator';
 
 @ApiTags('Jugadores')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('jugadores')
 export class JugadoresController {
   constructor(private readonly jugadoresService: JugadoresService) {}
 
   @Post()
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('jugadores:administrar')
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({ summary: 'Crear jugador (ADMIN)' })
@@ -28,7 +26,8 @@ export class JugadoresController {
   }
 
   @Get()
-  @ApiOperation({ summary: 'Listar jugadores (público)' })
+  @Permissions('jugadores:leer')
+  @ApiOperation({ summary: 'Listar jugadores (Requiere Login)' })
   @ApiQuery({ name: 'equipoId', required: false })
   findAll(@Query('equipoId') equipoId?: string) {
     return equipoId
@@ -37,14 +36,13 @@ export class JugadoresController {
   }
 
   @Get(':id')
-  @ApiOperation({ summary: 'Obtener jugador (público)' })
+  @Permissions('jugadores:leer')
+  @ApiOperation({ summary: 'Obtener jugador (Requiere Login)' })
   findOne(@Param('id') id: string) {
     return this.jugadoresService.findOne(id);
   }
 
   @Put(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('jugadores:administrar')
   @ApiOperation({ summary: 'Reemplazar jugador (ADMIN)' })
   update(@Param('id') id: string, @Body() dto: UpdateJugadorDto) {
@@ -52,8 +50,6 @@ export class JugadoresController {
   }
 
   @Patch(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('jugadores:administrar')
   @ApiOperation({ summary: 'Actualización parcial (ADMIN)' })
   partialUpdate(@Param('id') id: string, @Body() dto: UpdateJugadorDto) {
@@ -61,8 +57,6 @@ export class JugadoresController {
   }
 
   @Delete(':id')
-  @ApiBearerAuth()
-  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Permissions('jugadores:administrar')
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar jugador (ADMIN)' })
