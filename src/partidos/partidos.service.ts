@@ -13,11 +13,29 @@ export class PartidosService {
   constructor(private prisma: PrismaService) {}
 
   async create(dto: CreatePartidoDto) {
+    // 1. Validación: No pueden ser el mismo equipo
     if (dto.equipoLocalId === dto.equipoVisitanteId) {
       throw new BadRequestException(
         'El equipo local y visitante no pueden ser el mismo',
       );
     }
+
+    // VALIDACION DE INTEGRIDAD: Los equipos deben estar en el campeonato
+    const equiposCampeonato = await this.prisma.equipo.findMany({
+      where: { campeonatoId: dto.campeonatoId },
+    });
+    const idsValidos = equiposCampeonato.map((e) => e.id);
+
+    if (
+      !idsValidos.includes(dto.equipoLocalId) ||
+      !idsValidos.includes(dto.equipoVisitanteId)
+    ) {
+      throw new BadRequestException(
+        'Ambos equipos deben estar inscritos en este campeonato',
+      );
+    }
+
+    // 3. Creación del partido
     return this.prisma.partido.create({
       data: { ...dto, estado: 'programado' },
     });
