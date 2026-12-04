@@ -18,6 +18,7 @@ import { Permissions } from '../auth/decorators/permissions.decorator';
 @UseGuards(JwtAuthGuard, PermissionsGuard)
 @Controller('equipos')
 export class EquiposController {
+  // INYECCIÓN DE DEPENDENCIAS: NestJS nos da el servicio listo para usar
   constructor(private readonly equiposService: EquiposService) {}
 
   @Post()

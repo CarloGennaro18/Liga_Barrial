@@ -12,7 +12,7 @@ import { Request, Response } from 'express';
  * Filtro global: captura CUALQUIER excepción y devuelve una respuesta JSON
  * con el mismo formato, sin importar el tipo de error.
  */
-@Catch()
+@Catch() // Captura TODAS las excepciones
 export class AllExceptionsFilter implements ExceptionFilter {
   private readonly logger = new Logger('ErrorHandler');
 
